@@ -108,6 +108,7 @@ app.delete('/tasks/:id', (req, res) => {
   res.status(204).send(); // 204 means "Success, but no content to show"
 });
 
+// 6. Assign task priority level
 app.get('/tasks/priority/:level', (req, res) => {
     const { tasks } = getData();
     const level = req.params.level.toLowerCase();

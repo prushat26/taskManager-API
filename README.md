@@ -1,4 +1,5 @@
 Task Manager API is a lightweight task management system with advanced features like filtering, sorting, and priority levels. 
+
 Its RESTful API architecture is built in Node.js runtime environment and runs on framework express.js. Full CRUD functionality is supported. Data persistence is enabled by a local json file.
 
 //SETUP

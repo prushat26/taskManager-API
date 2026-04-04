@@ -18,7 +18,7 @@ const validateTask = (req, res, next) => {
   const { title, description, completed, priority } = req.body;
   const validPriorities = ['low', 'medium', 'high'];
 
-  if (!title || !description || typeof completed !== 'boolean') {
+  if (!title || title.trim() === "" || !description || description.trim() === "" || typeof completed !== 'boolean') {
     return res.status(400).send("Missing title, description, or completion status");
   }
   if (priority && !validPriorities.includes(priority.toLowerCase())) {
@@ -55,9 +55,9 @@ app.get('/tasks/:id', (req, res) => {
 });
 
 // 3. Post a new task
-app.post('/tasks', (req, res) => {
+app.post('/tasks', validateTask, (req, res) => {
   const data = getData();
-  const newTask = { id: data.tasks.length + 1,
+  const newTask = { id: Date.now(),
     title: req.body.title,
     description: req.body.description,
     completed: req.body.completed || false,
@@ -71,7 +71,7 @@ app.post('/tasks', (req, res) => {
 });
 
 // 4. Update an existing task
-app.put('/tasks/:id', (req, res) => {
+app.put('/tasks/:id', validateTask, (req, res) => {
   const data = getData();
   const id = parseInt(req.params.id);
   const index = data.tasks.findIndex(t => t.id === id);
@@ -82,9 +82,12 @@ app.put('/tasks/:id', (req, res) => {
 
   // Update the task at that position with the data from Postman
   data.tasks[index] = {
-    ...data.tasks[index], // Keep old data (like the ID)
-    ...req.body,
-    priority: (req.body.priority || data.tasks[index].priority).toLowerCase()           // Overwrite with new data (title, description, completed)
+    id: id, 
+    title: req.body.title.trim(),
+    description: req.body.description.trim(),
+    completed: req.body.completed,
+    priority: (req.body.priority || data.tasks[index].priority).toLowerCase(),
+    createdAt: data.tasks[index].createdAt
   };
   
   saveData(data);
@@ -108,6 +111,7 @@ app.delete('/tasks/:id', (req, res) => {
   res.status(204).send(); // 204 means "Success, but no content to show"
 });
 
+// 6. Assign task priority level
 app.get('/tasks/priority/:level', (req, res) => {
     const { tasks } = getData();
     const level = req.params.level.toLowerCase();
